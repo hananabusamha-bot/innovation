@@ -5,3 +5,4 @@ out/**/video_*.mp4
 out/**/*.part*
 out/**/carpass*.png
 out/**/carpass/
+out/**/ferrari*
