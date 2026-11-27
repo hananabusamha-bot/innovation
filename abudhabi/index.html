@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Abu Dhabi</title>
+<style>
+  /* Two faces only: one display, one UI. Point these at the brand's files in fonts/. */
+  /* Cairo (OFL): one family covering Latin + Arabic. Display = 900, UI = 600. */
+  @font-face { font-family: Display; src: url(fonts/display.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0000-00FF,U+2000-206F; }
+  @font-face { font-family: Display; src: url(fonts/display-ar.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E; }
+  @font-face { font-family: UI; src: url(fonts/ui.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0000-00FF,U+2000-206F; }
+  @font-face { font-family: UI; src: url(fonts/ui-ar.woff2) format('woff2'); font-weight: 100 900; unicode-range: U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC,U+200C-200E; }
+  html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  canvas { display: block; max-width: 100vw; max-height: 100vh; width: auto; height: auto; }
+  #hud { position: fixed; left: 12px; bottom: 10px; font: 12px/1 ui-monospace, monospace; color: #888; }
+  .render #hud { display: none; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "/node_modules/three/build/three.module.js",
+  "three/addons/": "/node_modules/three/examples/jsm/",
+  "https://cdn.jsdelivr.net/npm/opentype.js@1.3.4/+esm": "/node_modules/opentype.js/dist/opentype.module.js"
+} }
+</script>
+</head>
+<body>
+<canvas id="film"></canvas>
+<div id="hud">space: play/pause · ←/→: step · click: scrub · ?format=9x16 to preview other formats</div>
+<script type="module" src="film.js"></script>
+</body>
+</html>

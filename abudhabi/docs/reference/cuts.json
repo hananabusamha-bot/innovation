@@ -1,0 +1,29 @@
+{
+ "source": "/root/.claude/uploads/f4c36da2-7f41-5353-919d-84553d7c1cae/4a80b82b-d1ab1c3bf3914e1fa27815eb2eec4348.mp4",
+ "duration": 15.333,
+ "threshold": 0.25,
+ "note": "hard cuts only; seamless transitions (match cuts, morphs, irises) are not counted",
+ "cuts": [
+  1.338,
+  3.805,
+  5.728,
+  7.108,
+  8.488,
+  10.327,
+  11.332
+ ],
+ "shots": [
+  1.338,
+  2.467,
+  1.923,
+  1.38,
+  1.38,
+  1.839,
+  1.005,
+  4.001
+ ],
+ "shot_count": 8,
+ "mean_shot_s": 1.917,
+ "median_shot_s": 1.839,
+ "cuts_per_10s": 4.57
+}
