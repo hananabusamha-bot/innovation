@@ -503,61 +503,90 @@ export function louvreSet() {
   } };
 }
 
-// shot 5: Yas at night: gridshell hotel over the track, race car
-export function yasSet() {
+// shot 5: Ferrari World. The huge red soft-triangle roof with its glass funnel, and the tallest coaster:
+// a yellow top-hat climbing far above the roof, a train of riders (hands up) cresting mid-shot and dropping.
+export function ferrariSet() {
   SEED = 500;
-  const scene = new THREE.Scene(), cam = G.camera(54, 0.3, 1500);
-  scene.fog = new THREE.Fog('#0d1540', 120, 600);
-  sky(scene, '#030722', '#1c2a7a', '#24318a');
-  scene.add(new THREE.HemisphereLight('#3a4aa0', '#1a1a2a', 0.9));
-  const key = new THREE.DirectionalLight('#9fb4ff', 0.6); key.position.set(30, 60, 20); scene.add(key);
-  const asphalt = new THREE.MeshLambertMaterial({ map: texRep(noiseTex('#303036', 0.3, 9), 6, 60) });
-  mesh(new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), mat('#1b2124'), 0, -0.02, 0, scene);
-  mesh(new THREE.PlaneGeometry(16, 600).rotateX(-Math.PI / 2), asphalt, 0, 0, -150, scene);
-  for (let z = 60, i = 0; z > -400; z -= 2, i++) { box(1.2, 0.08, 2, i % 2 ? '#d22' : '#f4f4f4', -8.6, 0, z, scene); box(1.2, 0.08, 2, i % 2 ? '#d22' : '#f4f4f4', 8.6, 0, z, scene); }
-  // hotel: two towers joined by a bridge, under a glowing gridshell
-  const lit = windowTex('#28305e', '#11152c', 0.55, 21);
-  const g = new THREE.Group(); g.position.set(0, 0, -95); scene.add(g);
-  const tm = new THREE.MeshLambertMaterial({ map: texRep(lit, 6, 6), emissive: '#ffffff', emissiveMap: texRep(lit, 6, 6), emissiveIntensity: 0.5 });
-  mesh(new THREE.BoxGeometry(22, 30, 22), tm, -26, 15, 0, g); mesh(new THREE.BoxGeometry(22, 30, 22), tm, 26, 15, 0, g);
-  box(30, 3, 6, '#cfd6e8', 0, 22, 0, g);
-  const shellTex = canvasTex(128, 128, (c, w, h) => {
-    c.fillStyle = 'rgba(0,0,0,0)'; c.clearRect(0, 0, w, h);
-    c.strokeStyle = '#ffffff'; c.lineWidth = 6;
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.beginPath(); c.moveTo(x * 32 + 16, y * 32); c.lineTo(x * 32 + 32, y * 32 + 16); c.lineTo(x * 32 + 16, y * 32 + 32); c.lineTo(x * 32, y * 32 + 16); c.closePath(); c.stroke(); }
-  }, [14, 6]);
-  shellTex.magFilter = THREE.LinearFilter;
-  const shellM = new THREE.MeshBasicMaterial({ map: shellTex, transparent: true, color: '#9a7dff', side: THREE.DoubleSide, depthWrite: false, fog: false });
-  const shellGeo = new THREE.CylinderGeometry(48, 48, 90, 30, 4, true, -Math.PI / 2, Math.PI);
-  shellGeo.rotateZ(Math.PI / 2);
-  const shell = mesh(shellGeo, shellM, 0, 8, 0, g); shell.scale.set(1, 0.85, 0.5);
-  const panelM = new THREE.MeshBasicMaterial({ color: '#3b2b8f', transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false });
-  const panels = mesh(shellGeo, panelM, 0, 8, 0, g); panels.scale.set(0.995, 0.845, 0.495);
-  // floodlights + light poles
-  const poles = [];
-  for (let z = 30; z > -200; z -= 26) for (const x of [-13, 13]) {
-    cyl(0.15, 0.2, 9, 5, '#666b75', x, 0, z, scene);
-    const l = mesh(new THREE.BoxGeometry(1.4, 0.4, 0.6), new THREE.MeshBasicMaterial({ color: '#fff6dc' }), x * 0.93, 9, z, scene); poles.push(l);
+  const scene = new THREE.Scene(), cam = G.camera(50, 0.5, 2000);
+  scene.fog = new THREE.Fog('#f2d2b4', 300, 1200);
+  sky(scene, '#4b8fdc', '#f1c9a2', '#f6dcc0', { sun: [0.9, 0.12, -0.6], sunColor: '#fff1cf', sunSize: 0.02 });
+  lights(scene, { sky: '#ffe2c4', ground: '#b98a63', hemi: 1.0, sun: '#ffd2a0', sunI: 2.6, dir: [120, 50, 40], span: 140, target: [0, 0, 20] });
+  const ground = new THREE.MeshLambertMaterial({ map: texRep(tileTex('#e6dccb', '#cdbfa6', 8, 51), 50, 50) });
+  mesh(new THREE.PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), ground, 0, 0, 0, scene);
+
+  // ---- the roof: soft triangle, red, bevelled edges, sitting on a dark glass wall
+  const R = 105;
+  const tri = (rr) => { const s = new THREE.Shape(); for (let i = 0; i <= 96; i++) { const a = (i / 96) * Math.PI * 2, r = rr * (1 + 0.13 * Math.cos(3 * a)); const x = Math.cos(a + Math.PI / 2) * r, y = Math.sin(a + Math.PI / 2) * r; if (i === 0) s.moveTo(x, y); else s.lineTo(x, y); } return s; };
+  const rg = new THREE.ExtrudeGeometry(tri(R), { depth: 2, bevelEnabled: true, bevelThickness: 9, bevelSize: 14, bevelSegments: 4, curveSegments: 4 });
+  rg.rotateX(-Math.PI / 2);
+  const roof = mesh(rg, new THREE.MeshLambertMaterial({ color: '#c3121f', flatShading: true }), 0, 16, -70, scene);
+  roof.rotation.y = 0.3;
+  const wg = new THREE.ExtrudeGeometry(tri(R * 0.93), { depth: 16, bevelEnabled: false, curveSegments: 4 }); wg.rotateX(-Math.PI / 2);
+  const wall = mesh(wg, new THREE.MeshPhongMaterial({ color: '#5a7590', shininess: 80, specular: '#cfe4f5' }), 0, 0, -70, scene); wall.rotation.y = 0.3;
+  // red ribs radiating on the roof for texture
+  for (let i = 0; i < 24; i++) { const a = (i / 24) * Math.PI * 2; const rib = box(1.2, 0.6, R * 0.8, '#a50e1a', 0, 27.2, 0, scene); rib.position.set(Math.cos(a) * R * 0.45, 27.2, -70 + Math.sin(a) * R * 0.45); rib.rotation.y = -a + Math.PI / 2; }
+  // the glass funnel rising from the middle
+  const fun = mesh(new THREE.CylinderGeometry(15, 4, 30, 18, 1, true), new THREE.MeshPhongMaterial({ color: '#cfe3f2', shininess: 120, specular: '#ffffff', side: THREE.DoubleSide, transparent: true, opacity: 0.85 }), 0, 30, -70, scene);
+  void fun;
+
+  // ---- the coaster: a top hat in the plane z = ZC, in front of the roof
+  const ZC = 60;
+  const P = [[-170, 3], [-110, 3], [-55, 3.5], [-24, 5], [-13, 16], [-8.5, 38], [-6, 62], [-2.5, 70], [2.5, 70], [6, 62], [8.5, 38], [13, 16], [24, 5], [60, 6], [100, 12], [140, 8]];
+  const curve = new THREE.CatmullRomCurve3(P.map(([x, y]) => new THREE.Vector3(x, y, ZC)), false, 'centripetal');
+  const yellow = mat('#f5c518', { emissive: '#3a2a00' }), grey = mat('#9aa3ab');
+  for (const dz of [-0.75, 0.75]) { const tg = new THREE.TubeGeometry(curve, 600, 0.28, 6); tg.translate(0, 0, dz); mesh(tg, yellow, 0, 0, 0, scene); }
+  const spine = new THREE.TubeGeometry(curve, 600, 0.45, 6); spine.translate(0, -0.7, 0); mesh(spine, yellow, 0, 0, 0, scene);
+  // supports: columns under the low track, a lattice tower inside the top hat
+  const L = curve.getLength();
+  for (let s = 0; s < L; s += 7) { const p = curve.getPointAt(s / L); if (Math.abs(p.x) > 16 && p.y > 2) cyl(0.35, 0.45, p.y - 0.8, 6, grey, p.x, 0, ZC, scene); }
+  for (const x of [-7, 7]) for (const dz of [-2.5, 2.5]) cyl(0.5, 0.7, 64, 6, grey, x * 0.8, 0, ZC + dz, scene);
+  for (let y = 8; y < 64; y += 8) { box(12, 0.4, 0.4, grey, 0, y, ZC - 2.5, scene); box(12, 0.4, 0.4, grey, 0, y, ZC + 2.5, scene); }
+  // ---- train timing: energy-based speed, precomputed (pure lookups in update)
+  const N = 2000, ys = [], tAt = new Float32Array(N + 1);
+  for (let i = 0; i <= N; i++) ys.push(curve.getPointAt(i / N).y);
+  const yTop = Math.max(...ys), vTop = 9;
+  const speed = (y) => Math.sqrt(vTop * vTop + 2 * 9.8 * Math.max(0, yTop - y));
+  for (let i = 1; i <= N; i++) tAt[i] = tAt[i - 1] + (L / N) / speed((ys[i] + ys[i - 1]) / 2);
+  const iTop = ys.indexOf(yTop);
+  const sAtTime = (tt) => {                                   // time since the top -> arc length
+    const target = tAt[iTop] + tt;
+    let lo = 0, hi = N;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (tAt[m] < target) lo = m; else hi = m; }
+    return M.clamp(lo / N, 0, 1) * L;
+  };
+  const cars = [];
+  for (let c = 0; c < 6; c++) {
+    const g = new THREE.Group(); g.scale.setScalar(1.3); scene.add(g);
+    box(2.3, 0.9, 2.6, '#d61a1a', 0, -0.2, 0, g);
+    box(2.3, 0.5, 0.3, '#d61a1a', 0, 0.7, 1.15, g);           // seat back
+    for (const x of [-0.55, 0.55]) {
+      const r = person(g, pick([OUTFITS[2], OUTFITS[3], OUTFITS[4], OUTFITS[5], { top: '#f2f2f2', bottom: '#30343c' }]), );
+      r.scale.setScalar(1.0); r.sit(); r.position.set(x, -0.05, 0.3); r.rotation.y = Math.PI;
+      r.pose.armL.rotation.x = -2.9; r.pose.armR.rotation.x = -2.9; r.pose.armL.rotation.z = -0.25; r.pose.armR.rotation.z = 0.25;
+    }
+    cars.push(g);
   }
-  const pl = new THREE.PointLight('#ffe9c2', 110, 45, 1.6); pl.position.set(5, 6, 14); scene.add(pl);
-  // race car + crowd behind the fence
-  const rc = car(scene, '#e0261f', { sport: true }); rc.scale.setScalar(1.15);
-  const crowd = new THREE.Group(); scene.add(crowd);
-  const fans = [];
-  for (let i = 0; i < 46; i++) { const p = person(crowd, pick([{ top: '#d0201c', bottom: '#222' }, { top: '#f4f4f4', bottom: '#222' }, { top: '#1f3b8c', bottom: '#222' }, OUTFITS[0], OUTFITS[1]])); p.position.set(-14 - (i % 4) * 0.9 - rr(0, 0.5), 0.5 * (i % 4), 18 - Math.floor(i / 4) * 1.6 + rr(-0.3, 0.3)); p.rotation.y = Math.PI / 2 + rr(-0.4, 0.4); fans.push(p); }
-  box(0.2, 1.8, 120, '#7c8594', -12.2, 0, -20, scene);
-  for (let i = 0; i < 4; i++) box(4, 0.5, 120, '#3b404b', -14.5 - i * 0.9, i * 0.5 - 0.5, -20, crowd);
-  return { scene, camera: cam, bloom: 0.45, bloomThreshold: 0.82, bloomRadius: 0.4, update(t, u, o) { const lt = o.lt;
-    const hue = 0.72 + 0.06 * Math.sin(t * 0.8);
-    shellM.color.setHSL(hue, 0.85, 0.55);
-    panelM.color.setHSL(hue + 0.04, 0.7, 0.32);
-    fans.forEach((f, i) => { const j = Math.max(0, Math.sin(t * 7 + i * 1.3)); f.position.y = 0.5 * (i % 4) + j * 0.12; f.pose.armL.rotation.x = -2.6 * (i % 3 === 0 ? 1 : 0.3) - j * 0.3; f.pose.armR.rotation.x = -2.4 * (i % 2) - j * 0.2; });
-    // the race car streaks through, close to camera, mid-shot
-    // passes right by the lens: enters frame ~lt 0.3, gone by ~0.9
-    const z = M.lerp(23, -60, M.clamp((lt - 0.2) / 1.2));
-    rc.position.set(5.0, 0, z); rc.rotation.y = 0; rc.roll(-z);
+  const side = new THREE.Vector3(0, 0, 1), f = new THREE.Vector3(), up = new THREE.Vector3(), xx = new THREE.Vector3(), mtx = new THREE.Matrix4();
+  // crowd + palms in front
+  const people = new THREE.Group(); scene.add(people);
+  const wk = walkers(people, 22, { x0: -30, x1: 40, z0: 98, z1: 112, speed: 1.2, axis: 'x' });
+  const palms = [];
+  for (let i = 0; i < 6; i++) palms.push(palm(scene, (i < 3 ? -48 : 26) + (i % 3) * 9, 92 + (i % 2) * 5, 10, 1.3, i + 50));
+  return { scene, camera: cam, update(t, u, o) { const lt = o.lt;
+    wk(t); palms.forEach((pf) => pf(t));
+    const s0 = sAtTime(lt + 0.45);                            // already over the top as the shot opens, then the drop
+    cars.forEach((g, c) => {
+      const s = M.clamp(s0 - c * 3.6, 0.5, L - 0.5);
+      const p = curve.getPointAt(s / L);
+      f.copy(curve.getTangentAt(s / L)).normalize();
+      up.crossVectors(side, f).normalize();
+      xx.crossVectors(up, f).normalize();
+      mtx.makeBasis(xx, up, f);
+      g.quaternion.setFromRotationMatrix(mtx);
+      g.position.copy(p).addScaledVector(up, 0.55);
+    });
     const p = lt / 1.40625;
-    G.lookFrom(cam, [M.lerp(7.5, 7.0, p), 1.8, M.lerp(26, 23.5, p)], [-2, 15, -95]);
+    G.lookFrom(cam, [M.lerp(22, 17, p), 44, M.lerp(116, 110, p)], [M.lerp(0, 2, p), 47, 58]);
   } };
 }
 

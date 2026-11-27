@@ -10,12 +10,12 @@ const UI = 'UI', DISPLAY = 'Display';
 // [startBeat, endBeat, set builder]
 const SHOTS = [
   [0, 2, 'skylineSet'], [2, 4, 'mosqueSet'], [4, 5.5, 'streetSet'], [5.5, 7, 'louvreSet'],
-  [7, 8.5, 'yasSet'], [8.5, 10.5, 'desertSet'], [10.5, 12, 'palaceSet'], [12, 16.2, 'dhowSet'],
+  [7, 8.5, 'ferrariSet'], [8.5, 10.5, 'desertSet'], [10.5, 12, 'palaceSet'], [12, 16.2, 'dhowSet'],
 ];
 
 // Accents only where the picture earns one: the reel is ambient, cuts ride the music itself.
 const HITS = [
-  [7.4, 'race car passes the lens', 'whoosh', { len: 0.6, from: 300, to: 2600 }],
+  [8.15, 'coaster drops past the frame', 'whoosh', { len: 0.8, from: 300, to: 2400 }],
 ];
 
 const S = {};
