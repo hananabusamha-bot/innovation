@@ -312,45 +312,107 @@ export function skylineSet() {
   } };
 }
 
-// shot 2: Sheikh Zayed Grand Mosque
+// shot 2: Sheikh Zayed Grand Mosque. Wide, low white frontage; main pointed dome with a gold crescent,
+// rows of medium domes either side, dozens of small domes on the arcades, four slender corner minarets,
+// dark-blue reflecting pools along the front colonnade (gold palm capitals).
+// SZGM dome profile: bulges slightly past its drum, then rises to a soft point (not a Taj onion).
+function szgmDome(parent, x, y, z, r, { segs = 20, drum = 0.35, crescent = true } = {}) {
+  const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
+  const white = mat('#f6f5f1'), gold = mat('#d9b25a', { emissive: '#3a2a08' });
+  cyl(r * 0.92, r * 0.95, r * drum, segs, white, 0, 0, 0, g);
+  box(r * 2.0, r * 0.06, r * 2.0, white, 0, r * drum - r * 0.03, 0, g).visible = false;
+  const pts = [];
+  for (let i = 0; i <= 14; i++) {
+    const a = i / 14;                                    // 0 base -> 1 tip
+    const rad = r * (1.0 + 0.06 * Math.sin(Math.PI * Math.min(1, a * 2.2))) * Math.pow(Math.cos(a * Math.PI / 2), 0.85);
+    pts.push(new THREE.Vector2(Math.max(rad, 0.001), a * r * 1.32));
+  }
+  const dm = mesh(new THREE.LatheGeometry(pts, segs), white, 0, r * drum, 0, g);
+  const top = r * drum + r * 1.32;
+  cyl(r * 0.035, r * 0.06, r * 0.22, 6, gold, 0, top - 0.05, 0, g);
+  mesh(new THREE.SphereGeometry(r * 0.07, 8, 6), gold, 0, top + r * 0.26, 0, g);
+  if (crescent) {
+    const c = mesh(new THREE.TorusGeometry(r * 0.12, r * 0.025, 4, 12, Math.PI * 1.3), gold, 0, top + r * 0.48, 0, g);
+    c.rotation.z = Math.PI * 0.85;
+  }
+  void dm;
+  return g;
+}
+function szgmMinaret(parent, x, z, h) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); parent.add(g);
+  const white = mat('#f6f5f1'), gold = mat('#d9b25a', { emissive: '#3a2a08' });
+  box(4.2, h * 0.30, 4.2, white, 0, 0, 0, g);                       // square shaft (lower)
+  box(5.0, 0.8, 5.0, white, 0, h * 0.30, 0, g);                      // balcony 1
+  cyl(1.9, 2.1, h * 0.25, 8, white, 0, h * 0.30 + 0.8, 0, g);         // octagonal shaft
+  cyl(2.6, 2.0, 0.8, 8, white, 0, h * 0.55 + 0.8, 0, g);              // balcony 2
+  cyl(1.45, 1.6, h * 0.22, 12, white, 0, h * 0.55 + 1.6, 0, g);       // round shaft
+  cyl(2.0, 1.5, 0.7, 12, white, 0, h * 0.77 + 1.6, 0, g);             // balcony 3
+  cyl(1.1, 1.2, h * 0.08, 8, white, 0, h * 0.77 + 2.3, 0, g);         // lantern arcade
+  const cap = mesh(new THREE.SphereGeometry(1.2, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), gold, 0, h * 0.85 + 2.3, 0, g); cap.scale.y = 1.7;
+  cyl(0.07, 0.1, 2.2, 4, gold, 0, h * 0.85 + 4.2, 0, g);
+  const c = mesh(new THREE.TorusGeometry(0.45, 0.09, 4, 10, Math.PI * 1.3), gold, 0, h * 0.85 + 6.7, 0, g); c.rotation.z = Math.PI * 0.85;
+  return g;
+}
+function szgmArcade(parent, x0, x1, z, h, depth, step, domes = true, rotY = 0) {
+  const g = new THREE.Group(); g.rotation.y = rotY; parent.add(g);
+  const white = mat('#f6f5f1'), gold = mat('#d9b25a', { emissive: '#3a2a08' });
+  const len = x1 - x0;
+  box(len, h * 0.25, depth, white, x0 + len / 2, h * 0.75, z, g);          // entablature
+  box(len, 0.6, depth + 0.6, white, x0 + len / 2, h, z, g);                 // roof lip
+  for (let x = x0; x <= x1 + 0.01; x += step) {
+    box(0.8, h * 0.75, 0.8, white, x, 0, z + depth / 2 - 0.5, g);           // column
+    box(1.3, 0.9, 1.3, gold, x, h * 0.66, z + depth / 2 - 0.5, g);          // gold palm capital
+    if (domes && x < x1 - step / 2) szgmDome(g, x + step / 2, h + 0.6, z, step * 0.36, { segs: 12, crescent: false, drum: 0.25 });
+  }
+  return g;
+}
+
 export function mosqueSet() {
   SEED = 200;
-  const scene = new THREE.Scene(), cam = G.camera(50, 0.5, 1500);
-  scene.fog = new THREE.Fog('#cfe6f5', 260, 900);
+  const scene = new THREE.Scene(), cam = G.camera(50, 0.5, 2000);
+  scene.fog = new THREE.Fog('#d4ebf7', 320, 1100);
   sky(scene, '#4aa6ec', '#aedaf5', '#dff0f8');
-  lights(scene, { sky: '#cfe8ff', ground: '#e5dccb', hemi: 1.15, sun: '#fff4dc', sunI: 2.4, dir: [-50, 70, 60], span: 90, target: [0, 0, -40] });
-  const white = '#f4f3ef';
-  const ground = new THREE.MeshLambertMaterial({ map: texRep(tileTex('#efede6', '#d9d4c8', 8, 11), 40, 40) });
-  mesh(new THREE.PlaneGeometry(600, 600).rotateX(-Math.PI / 2), ground, 0, 0, 0, scene);
-  const g = new THREE.Group(); g.position.set(0, 0, -70); scene.add(g);
-  // platform + prayer hall
-  box(110, 3, 70, white, 0, 0, 0, g);
-  box(62, 14, 40, white, 0, 3, 0, g);
-  dome(g, 0, 17, 0, 14, white, { drum: 0.55, squash: 1.25 });
-  // ring of medium domes on the hall, small domes over the arcades
-  for (const [x, z] of [[-22, -12], [22, -12], [-22, 12], [22, 12], [0, -16], [0, 16], [-26, 0], [26, 0]]) dome(g, x, 17, z, 5.5, white, { drum: 0.5, squash: 1.25 });
-  for (let x = -50; x <= 50; x += 8) { dome(g, x, 9.5, 32, 2.4, white, { drum: 0.3 }); dome(g, x, 9.5, -32, 2.4, white, { drum: 0.3 }); }
-  for (let z = -24; z <= 24; z += 8) { dome(g, -52, 9.5, z, 2.4, white, { drum: 0.3 }); dome(g, 52, 9.5, z, 2.4, white, { drum: 0.3 }); }
-  arcade(g, -54, 54, 32, 7, white, 4); arcade(g, -54, 54, -32, 7, white, 4);
-  for (const [x, z] of [[-55, 35], [55, 35], [-55, -35], [55, -35]]) minaret(g, x, z, 62, white);
-  // reflecting pools in front with blue tiles + arcade alongside
-  const poolM = new THREE.MeshPhongMaterial({ color: '#2b7fb6', shininess: 90, specular: '#ffffff', flatShading: true });
-  const wt = water(scene, 90, 30, '#2a78b0', 0.25, { amp: 0.05, cz: 0, cx: 0 }); // reused below as pool plane (clipped visually by curbs)
-  box(90, 0.5, 2, '#e3ded2', 0, 0, -45, scene); box(90, 0.5, 2, '#e3ded2', 0, 0, 45, scene);
-  box(2, 0.5, 90, '#e3ded2', -45, 0, 0, scene); box(2, 0.5, 90, '#e3ded2', 45, 0, 0, scene);
-  void poolM;
-  // walkway on the right with an arcade and visitors
-  box(30, 0.3, 140, '#f1efe9', 62, 0, -10, scene);
-  arcade(scene, -60, 40, 0, 8, white, 4, { rot: Math.PI / 2, depth: 4 }).position.set(76, 0, 0);
+  lights(scene, { sky: '#cfe8ff', ground: '#e8dfcf', hemi: 1.15, sun: '#fff4dc', sunI: 2.5, dir: [-60, 80, 90], span: 140, target: [0, 0, -60] });
+  const ground = new THREE.MeshLambertMaterial({ map: texRep(tileTex('#efede6', '#dcd6ca', 8, 11), 50, 50) });
+  mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), ground, 0, 0, 0, scene);
+  const white = mat('#f6f5f1');
+  const g = new THREE.Group(); g.position.set(0, 0, -90); scene.add(g);
+  const HW = 120, FZ = 55;                         // half width of the compound, front line
+  box(HW * 2 + 10, 1.5, 150, '#ecebe6', 0, 0, -10, g);             // podium
+  // prayer hall: wide and LOW, so the domes carry the silhouette
+  box(110, 15, 60, white, 0, 1.5, -25, g);
+  box(44, 6, 44, white, 0, 16.5, -25, g);                          // raised base of the main dome
+  szgmDome(g, 0, 22.5, -25, 17, { segs: 28, drum: 0.45 });
+  // rows of medium domes flanking the main dome (front + back), and corner domes
+  for (const x of [-26, -42, 26, 42]) for (const z of [-5, -45]) szgmDome(g, x, 16.5, z, 6.5, { drum: 0.4 });
+  for (const x of [-26, 26]) szgmDome(g, x, 16.5, -25, 7.5, { drum: 0.4 });
+  for (const x of [-52, 52]) szgmDome(g, x, 16.5, -25, 5.5, { drum: 0.4 });
+  // front colonnade across the full width + side arcades, each crowned with small domes
+  szgmArcade(g, -HW, HW, FZ - 4, 10, 8, 8);
+  szgmArcade(g, -HW, -60, -25, 10, 8, 8, true, 0).position.set(0, 0, 0);
+  for (const sgn of [-1, 1]) {
+    const side = new THREE.Group(); side.position.set(sgn * HW, 0, -10); g.add(side);
+    szgmArcade(side, -60, 60, 0, 10, 8, 8, true, Math.PI / 2);
+  }
+  // main entrance portal with a gold-trimmed arch, centred on the front
+  box(22, 13, 10, white, 0, 1.5, FZ - 6, g);
+  box(11, 9, 0.6, '#e9e2cf', 0, 2.5, FZ - 0.7, g);
+  box(11.6, 0.6, 0.7, '#d9b25a', 0, 11.6, FZ - 0.6, g);
+  // four slender minarets at the compound's corners, far apart
+  for (const [x, z] of [[-HW - 4, FZ + 2], [HW + 4, FZ + 2], [-HW - 4, -78], [HW + 4, -78]]) szgmMinaret(g, x, z, 92);
+  // reflecting pools along the front: dark blue tiles, with a white walkway between them
+  for (const x of [-62, 62]) {
+    box(104, 0.6, 14, '#ecebe6', x, 0, -90 + FZ + 13, scene);
+    mesh(new THREE.BoxGeometry(100, 0.1, 11), new THREE.MeshPhongMaterial({ color: '#1f4d78', shininess: 110, specular: '#ffffff' }), x, 0.62, -90 + FZ + 13, scene);
+  }
   const people = new THREE.Group(); scene.add(people);
-  const wk = walkers(people, 18, { x0: -40, x1: 40, z0: 125, z1: 135, speed: 1.2, axis: 'x' });
+  const wk = walkers(people, 26, { x0: 110, x1: 210, z0: 40, z1: 75, speed: 1.2, axis: 'x' });
   const palms = [];
-  for (let i = 0; i < 8; i++) palms.push(palm(scene, (i < 4 ? -70 : 50) + (i % 4) * 7, 112 - (i % 2) * 5, 8, 1, i + 3));
-  box(120, 0.3, 30, '#f1efe9', 0, 0, 128, scene);
+  for (let i = 0; i < 5; i++) palms.push(palm(scene, 150 + i * 16, -40 - (i % 2) * 6, 9, 1.2, i + 3));
   return { scene, camera: cam, update(t, u, o) { const lt = o.lt;
-    wt(t); wk(t); palms.forEach((f) => f(t));
+    wk(t); palms.forEach((f) => f(t));
     const p = lt / 1.875;
-    G.lookFrom(cam, [M.lerp(20, 30, p), 6.5, 150], [0, 30, -70]);
+    G.lookFrom(cam, [M.lerp(226, 214, p), 4.5, M.lerp(120, 112, p)], [M.lerp(44, 38, p), 34, -100]);
   } };
 }
 

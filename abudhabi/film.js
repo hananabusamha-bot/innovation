@@ -16,7 +16,6 @@ const SHOTS = [
 // Accents only where the picture earns one: the reel is ambient, cuts ride the music itself.
 const HITS = [
   [7.4, 'race car passes the lens', 'whoosh', { len: 0.6, from: 300, to: 2600 }],
-  [13.6, 'sign-off', 'bell', { pitch: 'D6' }],
 ];
 
 const S = {};
@@ -68,7 +67,6 @@ M.film({
       // the reference's ending: the last shot sinks toward black under the sign-off
       const k = E.inOutSine(prog(u, 13.2, 15.6));
       ctx.fillStyle = `rgba(6,6,14,${0.72 * k})`; ctx.fillRect(0, 0, W, H);
-      signOff(ctx, u);
     }
     void b;
   },
