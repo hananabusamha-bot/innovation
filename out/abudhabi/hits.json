@@ -1,0 +1,20 @@
+[
+ {
+  "beat": 12,
+  "t": 11.2513,
+  "label": "into the final shot",
+  "sfx": "swell",
+  "opts": {
+   "len": 1.4
+  }
+ },
+ {
+  "beat": 13.6,
+  "t": 12.7512,
+  "label": "sign-off",
+  "sfx": "bell",
+  "opts": {
+   "pitch": "D6"
+  }
+ }
+]
