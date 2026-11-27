@@ -1,11 +1,13 @@
 [
  {
-  "beat": 12,
-  "t": 11.2513,
-  "label": "into the final shot",
-  "sfx": "swell",
+  "beat": 7.4,
+  "t": 6.9389,
+  "label": "race car passes the lens",
+  "sfx": "whoosh",
   "opts": {
-   "len": 1.4
+   "len": 0.6,
+   "from": 300,
+   "to": 2600
   }
  },
  {
