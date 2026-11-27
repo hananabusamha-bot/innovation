@@ -273,6 +273,68 @@ function arcade(parent, x0, x1, z, h, color, step = 3, { rot = 0, depth = 3 } = 
   return g;
 }
 
+// ---- the real Abu Dhabi skyline, left to right as seen from the Corniche side:
+// Al Bahr Towers (honeycomb), Aldar HQ (the coin), Capital Gate (leaning), Burj Mohammed bin Rashid
+// (slanted crown), ADNOC HQ (fins), Nation Towers (sky bridge), Etihad Towers (five curves), beige mid-rises.
+// night: windows glow. ox shifts the whole skyline, z0 is its depth.
+function adSkyline(scene, { ox = 0, z0 = -420, night = false, sx = 0.7 } = {}) {
+  const X = (dx) => ox + dx * sx;
+  const em = (tex, rx, ry, k = 0.75) => {
+    const map = texRep(tex, rx, ry);
+    return night ? new THREE.MeshLambertMaterial({ map, emissive: '#ffffff', emissiveMap: map, emissiveIntensity: k, flatShading: true })
+      : new THREE.MeshLambertMaterial({ map, flatShading: true });
+  };
+  const lit = night ? 0.55 : 0.12;
+  const glassBlue = windowTex(night ? '#2d3a66' : '#7fa3c8', night ? '#1a2038' : '#d9dde3', lit, 31);
+  const glassGreen = windowTex(night ? '#24405a' : '#6f9fae', night ? '#16242e' : '#cfd8da', lit, 32);
+  const glassGrey = windowTex(night ? '#2f3346' : '#8d9cb0', night ? '#1c1f2c' : '#c9ccd2', lit, 33);
+  const sandWin = windowTex(night ? '#3a3040' : '#8c7d70', night ? '#4a3c34' : '#e2d3bb', night ? 0.5 : 0.05, 34);
+  const diamond = canvasTex(32, 32, (c, w, h) => {
+    c.fillStyle = night ? '#1c2440' : '#8fb2cf'; c.fillRect(0, 0, w, h);
+    if (night) { for (let i = 0; i < 6; i++) { c.fillStyle = '#ffd98a'; c.fillRect(M.hash01(i, 9) * w, M.hash01(i, 10) * h, 4, 3); } }
+    c.strokeStyle = night ? '#3b4670' : '#e8edf2'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke();
+  });
+  const honey = canvasTex(32, 32, (c, w, h) => {
+    c.fillStyle = night ? '#3a2e22' : '#c99a4e'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = night ? '#ffcf7a' : '#f3e1b8'; c.lineWidth = 2;
+    for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++) { const cx = x * 11 + (y % 2) * 5.5, cy = y * 11; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; c.lineTo(cx + 5 * Math.cos(a), cy + 5 * Math.sin(a)); } c.closePath(); c.stroke(); }
+  });
+  const Z = (dz) => z0 + dz;
+  // shoreline + low beige city fabric
+  box(1400, 2, 160, night ? '#3d3346' : '#a89488', ox, -1, Z(-20), scene);
+  for (let i = 0; i < 70; i++) {
+    const x = ox - 330 + i * 10 + rr(-3, 3), h = rr(14, 42);
+    box(rr(8, 14), h, rr(8, 14), em(sandWin, 2, Math.max(1, Math.round(h / 5)), 0.5), x, 0, Z(rr(5, 50)), scene);
+  }
+  // Al Bahr Towers: two round towers in a honeycomb screen
+  for (const dx of [0, 30]) { const c = mesh(new THREE.CylinderGeometry(11, 12, 120, 16), em(honey, 8, 12, 0.6), X(-175 + dx), 60, Z(10), scene); void c; }
+  // Aldar HQ: the standing disc
+  const disc = mesh(new THREE.CylinderGeometry(40, 40, 14, 40), em(diamond, 12, 2, 0.6), X(-122), 46, Z(30), scene);
+  disc.rotation.x = Math.PI / 2; disc.rotation.z = 0.35;
+  // Capital Gate: tapering tower, leaning 18 degrees
+  const cgGeo = new THREE.CylinderGeometry(9, 13, 150, 8); cgGeo.translate(0, 75, 0);
+  const cg = mesh(cgGeo, em(diamond, 6, 14, 0.6), X(-62), 0, Z(0), scene); cg.rotation.z = -0.31;
+  // Burj Mohammed bin Rashid: the tallest, a slab with a slanted crown
+  const slab = new THREE.Shape(); slab.moveTo(-12, 0); slab.lineTo(12, 0); slab.lineTo(12, 205); slab.lineTo(-12, 186); slab.closePath();
+  const bg = new THREE.ExtrudeGeometry(slab, { depth: 18, bevelEnabled: false }); bg.translate(0, 0, -9);
+  bg.computeBoundingBox();
+  const uv = bg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 4, uv.getY(i) / 4);
+  mesh(bg, em(glassGreen, 1, 1, 0.8), X(-26), 0, Z(-10), scene);
+  // ADNOC HQ: slim square tower with white vertical fins and a stepped top
+  box(16, 175, 16, em(glassBlue, 4, 40, 0.8), X(4), 0, Z(5), scene);
+  for (const fx of [-8.3, -2.8, 2.8, 8.3]) box(0.8, 172, 0.8, night ? '#9fb0d0' : '#f2f4f6', X(4) + fx, 0, Z(5) + 8.4, scene);
+  box(12, 8, 12, night ? '#c8d4ee' : '#e9edf2', X(4), 175, Z(5), scene);
+  box(7, 9, 7, night ? '#c8d4ee' : '#e9edf2', X(4), 183, Z(5), scene);
+  // Nation Towers: two towers joined by a sky bridge near the top
+  box(19, 158, 19, em(glassGrey, 4, 36, 0.8), X(34), 0, Z(-5), scene);
+  box(19, 136, 19, em(glassGrey, 4, 30, 0.8), X(62), 0, Z(5), scene);
+  box(24, 7, 10, night ? '#d8deea' : '#f1f2f4', X(48), 120, Z(0), scene);
+  // Etihad Towers: five curved towers
+  for (let i = 0; i < 5; i++) curvedTower(scene, X(88 + i * 22), Z(25) - (i % 2) * 14, 165 - i * 13, 15, glassBlue);
+  if (night) for (const m of MATS.values()) void m;
+}
+
 // ================================================================== SETS
 // shot 1: rooftop at pink sunset over the Corniche skyline
 export function skylineSet() {
@@ -283,14 +345,8 @@ export function skylineSet() {
   lights(scene, { sky: '#d9a6c8', ground: '#7d5a52', hemi: 1.0, sun: '#ffc79a', sunI: 2.0, dir: [60, 25, -90], span: 40, target: [0, 20, 30] });
   const wt = water(scene, 1400, 60, '#5d6fa8', -0.5, { amp: 0.35, spec: '#ffc8a0', shin: 40, cz: -300 });
   const winDusk = windowTex('#7a8fb8', '#c9c2c8', 0.18, 2), winDusk2 = windowTex('#566c9c', '#a9a7b6', 0.25, 9), winDusk3 = windowTex('#9cb0cc', '#dcd6d0', 0.1, 4);
-  // shoreline strip with towers, far
-  box(1200, 2, 140, '#9c8790', 0, -1, -430, scene);
-  for (let i = 0; i < 46; i++) {
-    const x = -420 + i * 19 + rr(-4, 4), z = rr(-470, -400), h = rr(40, 130) * (Math.abs(x) < 140 ? 1.25 : 0.8);
-    tower(scene, x, z, rr(9, 16), rr(9, 16), h, pick([winDusk, winDusk2, winDusk3]), { round: rnd() < 0.3, cap: rnd() < 0.2 ? 1 : null });
-  }
-  // the five curved towers, a little closer, on the right
-  for (let i = 0; i < 5; i++) curvedTower(scene, 120 + i * 19, -390 - (i % 2) * 14, 160 - i * 12, 16, winDusk);
+  void winDusk; void winDusk2; void winDusk3;
+  adSkyline(scene, { ox: 10, z0: -420 });
   // foreground rooftop: parapet, AC units, water tanks, satellite dish
   const roof = new THREE.Group(); scene.add(roof);
   box(60, 1, 40, '#c9b8a2', 0, 28, 30, roof);
@@ -700,16 +756,8 @@ export function dhowSet() {
   lights(scene, { sky: '#8e7ab8', ground: '#3a2c3a', hemi: 0.9, sun: '#ff9f72', sunI: 1.6, dir: [-40, 12, -120], span: 40, target: [0, 0, -10], shadow: false });
   const wt = water(scene, 1600, 80, '#3d4c86', -0.3, { amp: 0.3, spec: '#ffb48c', shin: 30, cz: -300 });
   const winN = windowTex('#2b3158', '#1b1f38', 0.6, 3), winN2 = windowTex('#373c66', '#22263f', 0.45, 15);
-  box(1400, 2, 120, '#3d3346', 0, -1, -440, scene);
-  const towers = [];
-  for (let i = 0; i < 50; i++) {
-    const x = -520 + i * 21 + rr(-4, 4), z = rr(-470, -400), h = rr(35, 125) * (Math.abs(x - 40) < 160 ? 1.3 : 0.8);
-    const tx = pick([winN, winN2]);
-    const m = new THREE.MeshLambertMaterial({ map: texRep(tx, 4, Math.round(h / 4)), emissive: '#ffffff', emissiveMap: texRep(tx, 4, Math.round(h / 4)), emissiveIntensity: 0.7 });
-    const w = rr(9, 16);
-    towers.push(mesh(rnd() < 0.3 ? new THREE.CylinderGeometry(w / 2, w / 2, h, 10) : new THREE.BoxGeometry(w, h, w), m, x, h / 2, z, scene));
-  }
-  for (let i = 0; i < 5; i++) curvedTower(scene, 140 + i * 19, -390 - (i % 2) * 14, 160 - i * 12, 16, winN);
+  void winN; void winN2;
+  adSkyline(scene, { ox: -60, z0: -430, night: true });
   // the dhow
   const d = new THREE.Group(); scene.add(d);
   const wood = '#7a4a26';
