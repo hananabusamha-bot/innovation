@@ -9,14 +9,5 @@
    "from": 300,
    "to": 2600
   }
- },
- {
-  "beat": 13.6,
-  "t": 12.7512,
-  "label": "sign-off",
-  "sfx": "bell",
-  "opts": {
-   "pitch": "D6"
-  }
  }
 ]
