@@ -1,3 +1,5 @@
 node_modules/
 out/**/stills/
 out/**/contact_9x16/
+out/**/video_*.mp4
+out/**/*.part*
