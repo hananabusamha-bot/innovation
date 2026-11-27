@@ -511,51 +511,45 @@ export function streetSet() {
 // shot 4: Louvre Abu Dhabi lattice dome over water
 export function louvreSet() {
   SEED = 400;
-  const scene = new THREE.Scene(), cam = G.camera(58, 0.3, 1500);
-  scene.fog = new THREE.Fog('#d7ecf6', 120, 700);
+  const scene = new THREE.Scene(), cam = G.camera(50, 0.5, 1800);
+  scene.fog = new THREE.Fog('#d7ecf6', 260, 1100);
   sky(scene, '#4aa6ec', '#b0dbf4', '#e4f3f8');
-  lights(scene, { sky: '#dff1ff', ground: '#c8c1b4', hemi: 1.0, sun: '#fff3dc', sunI: 2.6, dir: [-30, 80, 20], span: 70, target: [0, 0, -40] });
-  const wt = water(scene, 900, 70, '#3aa9c4', 0, { amp: 0.16, spec: '#ffffff', shin: 80 });
+  lights(scene, { sky: '#dff1ff', ground: '#c8c1b4', hemi: 1.0, sun: '#fff3dc', sunI: 2.6, dir: [-40, 90, 50], span: 90, target: [0, 0, -55] });
+  const wt = water(scene, 1200, 80, '#3aa9c4', 0, { amp: 0.16, spec: '#ffffff', shin: 80 });
   const g = new THREE.Group(); g.position.set(0, 0, -55); scene.add(g);
-  // museum blocks: white cubes on the water
-  for (let i = 0; i < 22; i++) {
-    const w = rr(4, 9), h = rr(2.5, 6), x = rr(-42, 42), z = rr(-35, 10);
-    if (Math.hypot(x, z) > 44) continue;
-    box(w, h, rr(5, 12), '#f1efe8', x, 0, z, g);
+  const white = '#f3f1ea';
+  // the museum "medina": a dense cluster of white cubes on a low platform, spilling a little past the dome
+  box(112, 1.4, 104, '#e9e4d8', 0, -0.4, 0, g);
+  for (let i = 0; i < 70; i++) {
+    const x = rr(-50, 50), z = rr(-48, 48);
+    if (Math.hypot(x * 0.95, z) > 52) continue;
+    const under = Math.hypot(x, z) < 44;
+    box(rr(6, 13), under ? rr(5, 9) : rr(3, 6), rr(6, 13), white, x, 1, z, g);
   }
-  box(100, 1.2, 80, '#e9e4d8', 0, -0.6, 0, g);
-  // the dome: a shallow cap with a lattice texture, on four hidden piers
+  // the dome: a shallow layered cap with a lattice pattern, its edge resting just above the buildings
   const lattice = canvasTex(128, 128, (c, w, h) => {
-    c.fillStyle = '#d7d9dc'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#d9dbde'; c.fillRect(0, 0, w, h);
     c.strokeStyle = '#8f949a'; c.lineWidth = 3;
     for (let k = -w; k < w * 2; k += 14) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + h, h); c.stroke(); c.beginPath(); c.moveTo(k, h); c.lineTo(k + h, 0); c.stroke(); }
     for (let k = 0; k < w; k += 21) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, h); c.stroke(); }
-  }, [8, 8]);
+  }, [10, 10]);
   lattice.magFilter = THREE.LinearFilter;
-  const capGeo = new THREE.SphereGeometry(80, 40, 10, 0, Math.PI * 2, 0, 0.62);
-  const cap = mesh(capGeo, new THREE.MeshLambertMaterial({ map: lattice, side: THREE.DoubleSide }), 0, -55, 0, g);
-  cap.scale.y = 1.0;
-  const rim = mesh(new THREE.TorusGeometry(80 * Math.sin(0.62), 0.9, 4, 48), mat('#e1e3e5'), 0, -55 + 80 * Math.cos(0.62), 0, g); rim.rotation.x = Math.PI / 2;
-  for (const [x, z] of [[-30, -30], [30, -30], [-30, 30], [30, 30]]) cyl(1.6, 1.6, 15, 8, '#e5e1d8', x, 0, z, g);
-  // light rays: dappled spots on the floor under the dome
-  const spots = canvasTex(128, 128, (c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    for (let i = 0; i < 120; i++) { c.fillStyle = 'rgba(255,248,220,0.55)'; c.beginPath(); c.ellipse(M.hash01(i, 3) * w, M.hash01(i, 4) * h, 2.2, 1.4, M.hash01(i, 5) * 3, 0, 7); c.fill(); }
-  }, [3, 3]);
-  mesh(new THREE.PlaneGeometry(110, 110).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: spots, transparent: true, depthWrite: false }), 0, 0.05, -55, scene);
-  // the promenade edge with two friends sitting, legs over the water
-  box(30, 1.2, 8, '#e8e2d4', -2, 0, 13, scene);
-  const a = person(scene, { top: '#f6f6f2', bottom: '#f6f6f2', robe: false, headwear: 'ghutra' }), b = person(scene, { top: '#1f2a44', bottom: '#2b2b2b' });
-  a.sit(); b.sit(); a.position.set(-1.9, 0.3, 9.4); b.position.set(-0.3, 0.3, 9.4); a.rotation.y = 0.1; b.rotation.y = -0.1;
-  a.pose.armR.rotation.z = 0.5; b.pose.armL.rotation.x = -0.6;
+  const RS = 95, ANG = 0.52, rimR = RS * Math.sin(ANG), cy = 10.5 - RS * Math.cos(ANG);   // rim at y 10.5
+  mesh(new THREE.SphereGeometry(RS, 48, 10, 0, Math.PI * 2, 0, ANG), new THREE.MeshLambertMaterial({ map: lattice, side: THREE.DoubleSide }), 0, cy, 0, g);
+  // the layered edge: a thick band + a lower inner layer, so the dome reads as a solid structure
+  const band = mesh(new THREE.CylinderGeometry(rimR, rimR - 0.6, 3.0, 64, 1, true), mat('#cfd2d6', { side: THREE.DoubleSide }), 0, 9.0, 0, g); void band;
+  mesh(new THREE.SphereGeometry(RS - 2.5, 48, 6, 0, Math.PI * 2, 0, ANG * 0.98), mat('#b9bcc0', { side: THREE.BackSide }), 0, cy, 0, g);
+  // the four piers, mostly hidden among the buildings
+  for (const a of [0.8, 2.37, 3.93, 5.5]) cyl(2.2, 2.4, 10, 8, '#e5e1d8', Math.cos(a) * rimR * 0.82, 0, Math.sin(a) * rimR * 0.82, g);
+  // kayaks + a small boat on the water in front
   const boats = [];
-  for (let i = 0; i < 3; i++) { const k = new THREE.Group(); box(1, 0.4, 3.2, i ? '#e0453a' : '#f2c94c', 0, 0, 0, k); const r = person(k, { top: '#f4a259', bottom: '#2b2b2b', s: 0.8 }); r.sit(); r.position.y = 0.1; scene.add(k); boats.push(k); }
+  for (let i = 0; i < 4; i++) { const k = new THREE.Group(); k.scale.setScalar(1.6); box(1, 0.4, 3.2, ['#f2c94c', '#e0453a', '#f2c94c', '#2a9d8f'][i], 0, 0, 0, k); const r = person(k, { top: '#f4a259', bottom: '#2b2b2b', s: 0.8 }); r.sit(); r.position.y = 0.1; scene.add(k); boats.push(k); }
+  const wk = walkers(g, 14, { x0: -50, x1: 50, z0: 50, z1: 53, speed: 1.1, axis: 'x' });
   return { scene, camera: cam, update(t, u, o) { const lt = o.lt;
-    wt(t);
-    boats.forEach((k, i) => { k.position.set(-30 + i * 22 + Math.sin(t * 0.3 + i) * 3, 0.15 + Math.sin(t * 2 + i) * 0.05, -12 - i * 6); k.rotation.y = 0.4 + i; });
-    a.pose.armL.rotation.x = -0.3 + 0.08 * Math.sin(t * 2);
+    wt(t); wk(t);
+    boats.forEach((k, i) => { k.position.set(-36 + i * 22 + Math.sin(t * 0.3 + i) * 3 + t * 0.8, 0.15 + Math.sin(t * 2 + i) * 0.05, 18 + (i % 2) * 10); k.rotation.y = 1.4 + 0.2 * i; });
     const p = lt / 1.40625;
-    G.lookFrom(cam, [M.lerp(-2.5, -0.5, p), 4.2, M.lerp(18.5, 17, p)], [M.lerp(-3, -1.5, p), 14, -60]);
+    G.lookFrom(cam, [M.lerp(84, 72, p), 50, M.lerp(130, 124, p)], [M.lerp(9, 5, p), 4, -58]);
   } };
 }
 
