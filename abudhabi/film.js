@@ -16,7 +16,6 @@ const SHOTS = [
 // Accents only where the picture earns one: the reel is ambient, cuts ride the music itself.
 const HITS = [
   [7.4, 'race car passes the lens', 'whoosh', { len: 0.6, from: 300, to: 2600 }],
-  [12, 'into the final shot', 'swell', { len: 1.4 }],
   [13.6, 'sign-off', 'bell', { pitch: 'D6' }],
 ];
 
