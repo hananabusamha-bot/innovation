@@ -477,9 +477,9 @@ export function yasSet() {
     cyl(0.15, 0.2, 9, 5, '#666b75', x, 0, z, scene);
     const l = mesh(new THREE.BoxGeometry(1.4, 0.4, 0.6), new THREE.MeshBasicMaterial({ color: '#fff6dc' }), x * 0.93, 9, z, scene); poles.push(l);
   }
-  const pl = new THREE.PointLight('#ffe9c2', 60, 50, 1.6); pl.position.set(0, 10, 8); scene.add(pl);
+  const pl = new THREE.PointLight('#ffe9c2', 110, 45, 1.6); pl.position.set(5, 6, 14); scene.add(pl);
   // race car + crowd behind the fence
-  const rc = car(scene, '#d0201c', { sport: true });
+  const rc = car(scene, '#e0261f', { sport: true }); rc.scale.setScalar(1.15);
   const crowd = new THREE.Group(); scene.add(crowd);
   const fans = [];
   for (let i = 0; i < 46; i++) { const p = person(crowd, pick([{ top: '#d0201c', bottom: '#222' }, { top: '#f4f4f4', bottom: '#222' }, { top: '#1f3b8c', bottom: '#222' }, OUTFITS[0], OUTFITS[1]])); p.position.set(-14 - (i % 4) * 0.9 - rr(0, 0.5), 0.5 * (i % 4), 18 - Math.floor(i / 4) * 1.6 + rr(-0.3, 0.3)); p.rotation.y = Math.PI / 2 + rr(-0.4, 0.4); fans.push(p); }
@@ -491,10 +491,11 @@ export function yasSet() {
     panelM.color.setHSL(hue + 0.04, 0.7, 0.32);
     fans.forEach((f, i) => { const j = Math.max(0, Math.sin(t * 7 + i * 1.3)); f.position.y = 0.5 * (i % 4) + j * 0.12; f.pose.armL.rotation.x = -2.6 * (i % 3 === 0 ? 1 : 0.3) - j * 0.3; f.pose.armR.rotation.x = -2.4 * (i % 2) - j * 0.2; });
     // the race car streaks through, close to camera, mid-shot
-    const z = M.lerp(40, -140, M.clamp((lt - 0.2) / 1.1));
-    rc.position.set(2.5, 0, z); rc.rotation.y = 0; rc.roll(-z);
+    // passes right by the lens: enters frame ~lt 0.3, gone by ~0.9
+    const z = M.lerp(23, -60, M.clamp((lt - 0.2) / 1.2));
+    rc.position.set(5.0, 0, z); rc.rotation.y = 0; rc.roll(-z);
     const p = lt / 1.40625;
-    G.lookFrom(cam, [M.lerp(7.5, 7.0, p), 2.2, M.lerp(26, 23.5, p)], [-2, 20, -95]);
+    G.lookFrom(cam, [M.lerp(7.5, 7.0, p), 1.8, M.lerp(26, 23.5, p)], [-2, 15, -95]);
   } };
 }
 
