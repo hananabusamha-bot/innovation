@@ -15,7 +15,6 @@ const SHOTS = [
 
 // Accents only where the picture earns one: the reel is ambient, cuts ride the music itself.
 const HITS = [
-  [8.15, 'coaster drops past the frame', 'whoosh', { len: 0.8, from: 300, to: 2400 }],
 ];
 
 const S = {};

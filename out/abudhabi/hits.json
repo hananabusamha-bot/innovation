@@ -1,13 +1,1 @@
-[
- {
-  "beat": 8.15,
-  "t": 7.642,
-  "label": "coaster drops past the frame",
-  "sfx": "whoosh",
-  "opts": {
-   "len": 0.8,
-   "from": 300,
-   "to": 2400
-  }
- }
-]
+[]
